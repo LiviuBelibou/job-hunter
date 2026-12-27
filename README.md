@@ -6,7 +6,7 @@ Hunter helps me decide which vacancies to investigate. This standalone demo uses
 
 ![Hunter dashboard with eight unique roles sorted by distance](preview.png)
 
-## Try a screening decision
+## [Try the live demo](https://liviubelibou.github.io/hunter/)
 
 1. Open **QA Engineer** at **Mint Atlas**. Two jobs share that title and company. One is open and the other has expired. Different vacancy IDs keep both visible.
 2. Select **Mark applied** on the open role. Change the radius to **25 km** and select **Scan sample jobs**. The application stays recorded.
