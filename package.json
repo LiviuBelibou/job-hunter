@@ -1,0 +1,9 @@
+{
+  "name": "hunter-demo",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test",
+    "start": "node server.js"
+  }
+}
