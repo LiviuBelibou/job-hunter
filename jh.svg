@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <title>Job Hunter</title>
+  <rect width="64" height="64" rx="17" fill="#9AF0CB"/>
+  <path fill="none" stroke="#102F2D" stroke-width="7" d="M25 15v23a8 8 0 0 1-16 0M36 15v34M54 15v34M36 32h18"/>
+</svg>

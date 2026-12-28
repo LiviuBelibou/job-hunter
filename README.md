@@ -1,4 +1,4 @@
-# Job Hunter
+# <img src="jh.svg" alt="" width="32" height="32"> Job Hunter
 
 [![Tests](https://github.com/LiviuBelibou/job-hunter/actions/workflows/test.yml/badge.svg)](https://github.com/LiviuBelibou/job-hunter/actions/workflows/test.yml)
 
