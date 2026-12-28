@@ -16,6 +16,7 @@ try {
 } catch { /* Storage is optional. */ }
 
 function save() {
+  if (tourState) return
   try {
     localStorage.setItem(key, JSON.stringify(history))
     localStorage.setItem(preferences, JSON.stringify({ profile, forms, runs, radius: Number($('#radius').value) }))
@@ -72,6 +73,7 @@ function render() {
   $('#filters').replaceChildren()
   for (const status of ['All', 'Worth It', 'Verify', ...stages, 'Skipped']) {
     const button = node('button', status)
+    button.dataset.status = status
     button.append(node('b', rows.filter(r => status === 'All' || r.status === status).length))
     button.setAttribute('aria-pressed', status === filter)
     button.onclick = () => { filter = status; render() }
@@ -86,6 +88,7 @@ function render() {
   for (const row of shown) {
     const tr = node('tr', '')
     const title = node('button', row.title, 'link')
+    title.dataset.job = row.id
     title.onclick = () => show(row)
     const role = node('td', '')
     role.append(title)
@@ -143,3 +146,121 @@ $('#reset').onclick = () => {
   update()
 }
 render()
+
+// A tour uses the regular controls with a disposable copy of the demo state.
+const coach = $('#coach')
+const steps = [
+  ['[data-status="Verify"]', 'Which roles need a closer look?', 'Select Verify to see roles with one open question. This practice run leaves your saved demo untouched.'],
+  ['[data-job="a6"]', 'Inspect a 75% match', 'Open Integration Tester at Violet Beacon. Find the skill that separates it from Worth It.'],
+  ['#add', 'Test a different profile', 'Java is preferred here. Add it to the sample profile and watch the score change.'],
+  ['#apply', 'Track a practice application', 'The match is now 100% and the sample form is verified. Select Mark applied. No application is sent.'],
+  [null, 'One application tracked', 'Integration Tester is now in Applied. A rescan preserves this decision. Finish to return to your original demo.']
+]
+let tourState = null
+let currentStep = 0
+
+function clearStep() {
+  for (const el of document.querySelectorAll('[data-tour-inert]')) {
+    el.inert = false
+    delete el.dataset.tourInert
+  }
+  for (const el of document.querySelectorAll('.spotlight')) {
+    el.classList.remove('spotlight')
+    el.removeAttribute('aria-describedby')
+  }
+  $('#exit').removeAttribute('aria-describedby')
+  coach.hidden = true
+  document.body.append(coach)
+}
+
+function startStep(index) {
+  clearStep()
+  currentStep = index
+  const [selector, title, hint] = steps[index]
+  const last = index === steps.length - 1
+  const target = last ? $('#exit') : $(selector)
+  $('#lesson').textContent = title
+  $('#hint').textContent = hint
+  $('#step').textContent = (index + 1) + ' / ' + steps.length
+  $('#progress').value = index + 1
+  $('#back').hidden = !index
+  $('#exit').textContent = last ? 'Finish tour' : 'Exit tour'
+  const anchor = dialog.open ? dialog.querySelector('.bar') : index === 0 ? $('#filters') : $('.scroll')
+  anchor.before(coach)
+  coach.hidden = false
+  for (const el of document.querySelectorAll('button, input, select, a')) {
+    if (el !== target && !coach.contains(el) && !el.closest('dialog form')) {
+      el.inert = true
+      el.dataset.tourInert = ''
+    }
+  }
+  if (!last) target.classList.add('spotlight')
+  target.setAttribute('aria-describedby', 'lesson hint')
+  target.focus({ preventScroll: true })
+  coach.scrollIntoView({ block: 'center' })
+  const bottom = (last ? $('[data-job="a6"]') : target).getBoundingClientRect().bottom
+  if (bottom > innerHeight - 20) window.scrollBy(0, bottom - innerHeight + 20)
+}
+
+function restoreStep(index) {
+  clearStep()
+  if (dialog.open) dialog.close()
+  history = {}
+  profile = index >= 3 ? [...skills, 'Java'] : [...skills]
+  forms = []
+  runs = 1
+  filter = index === 0 ? 'All' : 'Verify'
+  $('#radius').value = '50'
+  $('#sort').value = 'near'
+  $('#search').value = ''
+  render()
+  if (index >= 2) show(scan(sample, history, 50, profile).find(r => r.id === 'a6'))
+  startStep(index)
+}
+
+function exitTour() {
+  if (!tourState) return
+  clearStep()
+  if (dialog.open) dialog.close()
+  const original = tourState
+  tourState = null
+  history = original.history
+  profile = original.profile
+  forms = original.forms
+  filter = original.filter
+  runs = original.runs
+  $('#radius').value = original.radius
+  $('#search').value = original.query
+  $('#sort').value = original.sort
+  render()
+  $('#tour').focus()
+  window.scrollTo(0, original.scroll)
+}
+
+$('#tour').onclick = () => {
+  tourState = { history, profile, forms, filter, runs, radius: $('#radius').value,
+    query: $('#search').value, sort: $('#sort').value, scroll: scrollY }
+  restoreStep(0)
+}
+$('#back').onclick = () => restoreStep(currentStep - 1)
+$('#exit').onclick = exitTour
+document.addEventListener('keydown', event => {
+  if (tourState && event.key === 'Escape') {
+    event.preventDefault()
+    exitTour()
+  }
+})
+dialog.querySelector('form').addEventListener('submit', event => {
+  if (tourState) { event.preventDefault(); exitTour() }
+})
+dialog.addEventListener('cancel', event => {
+  if (tourState) { event.preventDefault(); exitTour() }
+})
+document.addEventListener('click', event => {
+  if (!tourState || !event.target.closest('.spotlight')) return
+  const next = currentStep + 1
+  // Let the real filter, modal, skill and tracking handlers run first.
+  event.target.closest('.spotlight').addEventListener('click', () => {
+    if (tourState) startStep(next)
+  }, { once: true })
+}, true)

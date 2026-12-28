@@ -16,6 +16,10 @@ I built the full application with JavaScript, Node.js, Playwright and SQLite. **
 
 ## Try it in a minute
 
+Select **Start quick tour** for five guided steps from Verify to Applied. You can go back, exit, or press Escape. Finishing the tour restores your previous search, skills and decisions.
+
+To explore on your own, try these examples.
+
 1. Open **Integration Tester** at **Violet Beacon**. Its 75% fit leaves a question about Java. Add Java to the sample profile and watch the decision change.
 2. Select **Mark applied**, reopen the role and mark an interview. Rescan or reload to see the saved decision.
 3. Select **Scan for new jobs**. Four new listings become three new roles. Open **API Test Engineer** to see how two sources share one vacancy ID.

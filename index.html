@@ -20,7 +20,8 @@
 <body>
 <header><div class="wrap bar">
   <strong><img src="jh.svg" width="30" height="30" alt="">Job Hunter</strong>
-  <span>Interactive demo</span><button id="reset">Reset demo</button>
+  <span>Interactive demo</span>
+  <div class="bar shortcuts"><button id="tour">Start quick tour</button><button id="reset">Reset demo</button></div>
 </div></header>
 <main class="wrap">
   <section class="bar intro">
@@ -55,4 +56,9 @@
   <div class="bar"><button id="undo">Clear decision</button><button id="check" class="primary">Simulate form check</button><button id="add" class="primary"></button><button id="interview" class="primary">Mark interview</button><button id="reject">Mark rejected</button><button id="skip">Skip</button><button class="primary" id="apply">Mark applied</button></div>
   <small>Demo only. No application is sent.</small>
 </dialog>
+<aside id="coach" hidden aria-label="Guided tour">
+  <div class="bar"><span id="step"></span><progress id="progress" max="5" aria-label="Tour progress"></progress>
+    <button id="back">Back</button><button id="exit">Exit tour</button></div>
+  <div aria-live="polite"><h2 id="lesson"></h2><p id="hint"></p></div>
+</aside>
 </body></html>

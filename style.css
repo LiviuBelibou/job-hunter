@@ -98,3 +98,28 @@ dialog .bar { gap: 9px }
   .intro { margin: 20px 0 }
   dialog { padding: 18px }
 }
+.shortcuts { margin-left:auto; gap:8px }
+#tour { background:#aff2da; color:#103433; border-color:#aff2da }
+#coach { border-radius:12px; background:#103433; color:white; padding:16px 20px; margin:0 0 16px; box-shadow:0 6px 20px #1034331a }
+#coach p { color:#e1f3eb; font-size:14px; margin-top:4px; max-width:65ch }
+#coach .bar { gap:8px; margin:0 0 10px }
+#coach button { font-size:13px; padding:6px 9px; color:white; background:transparent; border-color:#7bb4a7 }
+#coach button:last-child { background:#aff2da; color:#103433 }
+#coach progress { width:80px; height:7px; accent-color:#87edc8; margin-right:auto }
+#step { font-size:13px; font-weight:700; color:#aff2da }
+.panel #coach { margin:0 14px 14px }
+dialog #coach { margin:14px 0 }
+.spotlight { outline:3px solid #08795e; outline-offset:3px; box-shadow:0 0 0 8px #8cebc573 }
+.link.spotlight { background:#d8fff1; border-radius:3px }
+dialog:has(#coach) > .bar { margin-top:12px }
+@media(max-width:600px){
+  header .wrap { gap:10px }
+  header strong { font-size:19px }
+  .shortcuts { gap:5px }
+  .shortcuts button { font-size:12px; padding:7px }
+  #coach { padding:13px }
+  #coach progress { width:44px }
+  #coach .bar { gap:6px }
+}
+.link.spotlight { margin: 4px 0 9px }
+button[inert] { opacity: .73 }
