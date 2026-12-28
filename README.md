@@ -10,16 +10,17 @@ Job Hunter is a job search and application tracker I built to find software QA r
 
 I used to open the same vacancy on several sites, only to discover I’d already reviewed it. Job Hunter flags duplicates, checks language requirements and commuting distance, and keeps my decisions between searches. I review the shortlist and decide where to apply.
 
-I built the full application with JavaScript, Node.js, Playwright and SQLite. **This repository contains a standalone demo** of the screening and tracking features. It uses nine fictional listings so you can explore the workflow without an account or access to my application history.
+I built the full application with JavaScript, Node.js, Playwright and SQLite. **This repository contains a standalone demo** of the screening and tracking features. It starts with nine fictional listings so you can explore the workflow without an account or access to my application history.
 
 ![Job Hunter dashboard showing eight unique vacancies sorted by distance](preview.png)
 
 ## Try it in a minute
 
-1. Open **QA Engineer** at **Mint Atlas**. Two jobs share that title and company. One is open and the other has expired. Different vacancy IDs keep both visible.
-2. Select **Mark applied** on the open role. Change the radius to **25 km** and select **Scan sample jobs**. The application stays recorded.
-3. Compare **Software Tester** with **Test Analyst**. Both match every recognized skill. One requires Dutch fluency. The other needs a verified application form before it can move to **Worth It**.
-4. Select **Reset demo** to clear your demo decisions.
+1. Open **Integration Tester** at **Violet Beacon**. Its 75% fit leaves a question about Java. Add Java to the sample profile and watch the decision change.
+2. Select **Mark applied**, reopen the role and mark an interview. Rescan or reload to see the saved decision.
+3. Select **Scan for new jobs**. Four new listings become three new roles. Open **API Test Engineer** to see how two sources share one vacancy ID.
+4. Open **Test Analyst** and simulate a form check. Compare the result with **Software Tester**, which requires Dutch even with a perfect skill match.
+5. Search by skill, change the radius, or sort by fit. **Reset demo** restores the starting profile and clears demo decisions.
 
 ## What the tests check
 
@@ -28,10 +29,11 @@ I built the full application with JavaScript, Node.js, Playwright and SQLite. **
 | An identical vacancy appears twice | Keep one row per ID |
 | A closing date applies to a different role | Keep distinct IDs separate |
 | A high score hides an exclusion | Check expiry, radius and required Dutch before promotion |
-| A role matches exactly 75% of skills | Skip it. The threshold is strictly above 75% |
-| A rescan changes the result | Preserve explicit Applied and Skipped decisions |
+| A role scores 70–75% | Verify a flexible gap. A mandatory mismatch still rules it out |
+| A form is unconfirmed | Simulate verification before a qualifying role can enter Worth It |
+| A rescan changes the result | Preserve application stages and manual skips |
 
-The score is the percentage of recognized skill names present in a fixed sample profile. The demo uses a small vocabulary, explicit language phrases and simulated application routes. It does not connect to job boards, send applications or contain private Job Hunter data. Decisions stay in browser storage when available.
+The score is the percentage of recognized skill names present in the editable sample profile. The demo uses a small vocabulary, explicit language phrases and simulated application routes. It does not connect to job boards, send applications or contain private Job Hunter data. Demo settings and decisions stay in browser storage when available.
 
 ## Run locally
 

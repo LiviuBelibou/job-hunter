@@ -59,3 +59,42 @@ dialog .bar { margin: 24px 0 12px }
   td { border: none; padding: 3px 0 }
   td:nth-child(2),td:nth-child(3),td:nth-child(4) { display:inline-block; margin-right: 10px; font-size: 13px }
 }
+.profile { margin-bottom: 18px; padding: 18px 22px }
+.profile p { margin: 4px 0 14px; font-size: 14px }
+.profile .bar { gap: 8px }
+#skillCount { font-size: 12px; color: #355a52; margin-left: 6px }
+#chips button { font-size: 13px; padding: 7px 12px; border-radius: 20px; color: #3a5550 }
+#chips button::before { content: '+ '; font-weight: 700 }
+#chips [aria-pressed=true] { color:#095845; background:#e2f6ec; border-color:#9fd7c2 }
+#chips [aria-pressed=true]::before { content:'✓ ' }
+nav { grid-template-columns: repeat(7,1fr); gap: 8px; margin-bottom: 18px }
+nav button { padding: 11px 15px }
+.tools { padding: 0 22px 16px; gap: 8px }
+.tools input { flex: 1; min-width: 0; border: 1px solid #c8d6d3; border-radius: 9px; font: inherit; padding: 10px 12px; color: inherit }
+.tools input::placeholder { color: #506665 }
+.tools select { margin: 0 }
+.Interview { background: #ede6ff; color: #5c3588 }
+.Rejected { background: #ffebeb; color: #8c3232 }
+.new { font-weight: 700; font-size: 11px; margin-left: 7px; color: #086045; background: #d9f6e8; border-radius: 6px; padding: 2px 6px }
+dialog { width: min(525px,94%); max-height: 92dvh }
+dialog .bar { gap: 9px }
+.outcome { background: #edf5f2; border-radius: 10px; padding: 14px; margin-top: 16px }
+.outcome h3 { margin-top: 0 }
+.outcome p { color: #294d48 }
+#reject { color:#8c3232 }
+:focus-visible { outline: 3px solid #1877a1; outline-offset: 3px }
+@media(max-width:850px) {
+  nav { grid-template-columns: repeat(4,1fr) }
+  nav button { padding: 9px 5px }
+  table { min-width: 0 }
+}
+@media(max-width:600px) {
+  .profile, .summary { padding: 14px }
+  .summary { gap: 6px }
+  .tools { padding: 0 14px 14px }
+  .tools input { flex-basis: 100% }
+  .tools select { width: 100% }
+  #chips button { padding: 6px 9px }
+  .intro { margin: 20px 0 }
+  dialog { padding: 18px }
+}

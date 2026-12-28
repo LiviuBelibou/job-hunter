@@ -6,7 +6,7 @@
   <title>Job Hunter · QA job search demo</title>
   <meta property="og:type" content="website">
   <meta property="og:title" content="Job Hunter | Automated Job Search &amp; Application Tracking">
-  <meta property="og:description" content="I built Job Hunter to search 119 sources for software QA vacancies, flag duplicates, check eligibility and track applications. Try the screening and tracking features with nine fictional vacancies.">
+  <meta property="og:description" content="I built Job Hunter to search 119 sources for software QA vacancies, flag duplicates, check eligibility and track applications. Try the screening and tracking features with fictional vacancies.">
   <meta property="og:url" content="https://liviubelibou.github.io/job-hunter/">
   <meta property="og:image" content="https://liviubelibou.github.io/job-hunter/job-hunter.png">
   <meta property="og:image:width" content="1200">
@@ -26,23 +26,33 @@
   <section class="bar intro">
     <div><h1>Vacancy overview</h1><p>Software QA &nbsp;·&nbsp; Amsterdam &nbsp;·&nbsp; Synthetic vacancies</p></div>
     <div class="bar controls"><label>Radius <select id="radius"><option value="25">25 km</option><option selected value="50">50 km</option><option value="75">75 km</option></select></label>
-    <button class="primary" id="run">Scan sample jobs</button></div>
+    <button class="primary" id="run">Scan for new jobs</button></div>
+  </section>
+  <section class="panel profile" aria-label="Sample profile">
+    <div class="bar"><h2>Sample skills</h2><span id="skillCount"></span></div>
+    <p>Toggle a skill to rescore the jobs. Try adding Java to see what happens at 75%.</p>
+    <div id="chips" class="bar"></div>
   </section>
   <nav aria-label="Filter by status" id="filters"></nav>
   <section class="panel">
     <div class="bar summary"><h2 id="heading"></h2><span role="status" id="report"></span></div>
+    <div class="tools bar">
+      <input type="search" id="search" aria-label="Search roles" placeholder="Search role, company, city or skill">
+      <select id="sort" aria-label="Sort roles"><option value="near">Nearest first</option><option value="fit">Highest fit first</option></select>
+    </div>
     <div class="scroll"><table><thead><tr><th>Role / Company</th><th>Location</th><th>Fit</th><th>Status</th><th>Decision</th></tr></thead><tbody></tbody></table></div>
   </section>
-  <footer><p>Fit measures the share of recognized skills in the sample profile. Select a role for details.</p>
+  <footer><p>Fit is the share of listed skills in your sample profile. Select a role to see gaps, sources and next steps.</p>
     <a href="https://github.com/LiviuBelibou/job-hunter">View source ↗</a></footer>
 </main>
 <dialog aria-labelledby="jobTitle">
   <form method="dialog"><button aria-label="Close">✕</button></form>
   <h2 id="jobTitle"></h2><p id="employer"></p>
   <h3>Sample description</h3><p id="description"></p>
-  <h3>Sample profile</h3><p id="skills"></p>
-  <h3 id="outcome"></h3><p id="reason"></p>
-  <div class="bar"><button id="undo">Undo decision</button><button id="skip">Skip</button><button class="primary" id="apply">Mark applied</button></div>
+  <h3>Skill breakdown</h3><p id="skills"></p><p id="gaps"></p>
+  <h3>Source check</h3><p id="sources"></p><p id="route"></p>
+  <div class="outcome" aria-live="polite"><h3 id="outcome"></h3><p id="reason"></p></div>
+  <div class="bar"><button id="undo">Clear decision</button><button id="check" class="primary">Simulate form check</button><button id="add" class="primary"></button><button id="interview" class="primary">Mark interview</button><button id="reject">Mark rejected</button><button id="skip">Skip</button><button class="primary" id="apply">Mark applied</button></div>
   <small>Demo only. No application is sent.</small>
 </dialog>
 </body></html>
