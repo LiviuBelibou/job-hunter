@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises'
 
 const routes = new Map([
   ['/jh.svg', 'jh.svg'], ['/job-hunter.png', 'job-hunter.png'],
+  ['/lab.js', 'lab.js'], ['/suite.js', 'suite.js'], ['/lab.css', 'lab.css'],
   ['/', 'index.html'], ['/index.html', 'index.html'],
   ['/app.js', 'app.js'], ['/screen.js', 'screen.js'], ['/style.css', 'style.css']
 ])

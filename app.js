@@ -1,3 +1,4 @@
+import { initLab, trace } from './lab.js'
 import { candidate, presets, levels, nextStep, assess, sample, arrivals, scan, skills, vocabulary, stages, visible } from './screen.js'
 
 const $ = selector => document.querySelector(selector)
@@ -31,6 +32,8 @@ function node(tag, label, style) {
 }
 
 function show(row) {
+  if (selected !== row.id || !dialog.open) $('#inspector').open = false
+  trace($('#trace'), row)
   selected = row.id
   $('#jobTitle').textContent = row.title
   $('#employer').textContent = [row.company, row.city, row.km + ' km'].join(' · ')
@@ -365,3 +368,5 @@ document.addEventListener('click', event => {
     if (tourState) startStep(next)
   }, { once: true })
 }, true)
+
+initLab(() => profile)

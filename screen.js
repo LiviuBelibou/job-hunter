@@ -86,18 +86,32 @@ export function assess(job, radius = 50, profile = presets.mixed, formChecked = 
   ]
   const fit = weight ? Math.round(points.reduce((sum, p) => sum + p.value, 0)) : null
   const route = formChecked && job.route === 'unknown' ? 'verified' : job.route
+  const checks = []
   const blockers = []
-  if (route === 'expired') blockers.push('The employer closed this vacancy.')
-  if (job.km > radius) blockers.push('Outside the ' + radius + ' km search radius.')
-  if (/fluent Dutch required|Dutch fluency is required/i.test(job.description)) blockers.push('Dutch fluency is mandatory.')
-  if (job.minimumYears && person.years < job.years) blockers.push('Requires ' + job.years + ' years in QA. Profile has ' + person.years + '.')
-  for (const skill of job.mandatory || []) {
-    if (!person.skills.includes(skill)) blockers.push(skill + ' is mandatory.')
+  function gate(name, failed, failure, success) {
+    if (failed) blockers.push(failure)
+    checks.push({ name, state: failed ? 'Block' : 'Pass', detail: failed ? failure : success })
   }
-  const result = (status, reason) => ({ ...job, fit, matched, missing, points, evidence, blockers, route, status, reason })
+  gate('Availability', route === 'expired', 'The employer closed this vacancy.', 'No closure recorded.')
+  gate('Distance', job.km > radius, 'Outside the ' + radius + ' km search radius.', job.km + ' km within ' + radius + ' km.')
+  gate('Language', /fluent Dutch required|Dutch fluency is required/i.test(job.description),
+    'Dutch fluency is mandatory.', 'No mandatory Dutch detected.')
+  gate('Experience', job.minimumYears && person.years < job.years,
+    'Requires ' + job.years + ' years in QA. Profile has ' + person.years + '.',
+    job.minimumYears ? 'Minimum met.' : 'No hard minimum.')
+  for (const skill of job.mandatory || []) {
+    gate(skill, !person.skills.includes(skill), skill + ' is mandatory.', 'Required skill present.')
+  }
+  const flexibleGap = fit >= 70 && fit <= 75 && missing.length && missing.every(s => job.flexible?.includes(s))
+  checks.push({ name: 'Fit', state: fit > 75 ? 'Pass' : flexibleGap ? 'Review' : 'Block',
+    detail: fit === null ? 'No score.' : fit + '% · ' + (fit > 75 ? 'Above 75%.' : flexibleGap ? 'Flexible gap in the 70–75% band.' : 'Below threshold without an eligible exception.') })
+  checks.push({ name: 'Form', state: route === 'verified' ? 'Pass' : route === 'expired' ? 'Block' : 'Review',
+    detail: { verified: 'Sample form verified.', expired: 'Vacancy closed.', unknown: 'Verification needed.' }[route] })
+  const result = (status, reason) => ({ ...job, fit, matched, missing, points, evidence, blockers, route, status, reason,
+    checks: [...checks, { name: 'Screening', state: status, detail: reason }] })
   if (blockers.length) return result('Skipped', blockers[0])
   if (fit === null) return result('Skipped', 'No recognized skills to score.')
-  if (fit >= 70 && fit <= 75 && missing.length && missing.every(s => job.flexible?.includes(s)))
+  if (flexibleGap)
     return result('Verify', 'Will related experience count for ' + missing.join(', ') + '?')
   if (fit <= 75) return result('Skipped', fit < 70 ? 'Below the 70% review threshold.' : 'No flexible gap to review.')
   if (route !== 'verified') return result('Verify', 'Application form still needs verification.')
@@ -126,10 +140,11 @@ export function nextStep(job, radius, profile, checked = false) {
   return options.sort((a, b) => a.after.blockers.length - b.after.blockers.length || b.after.fit - a.after.fit)[0] || null
 }
 
-export function scan(jobs, history = {}, radius = 50, profile = presets.mixed, forms = []) {
+export function scan(jobs, history = {}, radius = 50, profile = presets.mixed, forms = [], identify = job => job.id) {
   const seen = new Map()
   for (const job of jobs) {
-    const copy = seen.get(job.id)
+    const identity = identify(job)
+    const copy = seen.get(identity)
     if (copy) {
       if (!copy.sources.includes(job.source)) copy.sources.push(job.source)
       continue
@@ -138,9 +153,10 @@ export function scan(jobs, history = {}, radius = 50, profile = presets.mixed, f
     row.sources = [job.source]
     if ([...stages, 'Skipped'].includes(history[job.id])) {
       row.status = history[job.id]
+      row.checks.push({ name: 'Saved decision', state: row.status, detail: 'Your saved stage takes priority.' })
       row.reason = 'You marked this role as ' + row.status + '.'
     }
-    seen.set(job.id, row)
+    seen.set(identity, row)
   }
   return [...seen.values()].sort((a, b) => a.km - b.km)
 }

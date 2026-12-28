@@ -15,15 +15,16 @@
   <meta name="description" content="Try Job Hunter, an interactive demo for screening software QA vacancies and tracking job applications.">
   <link rel="icon" href="jh.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="lab.css">
   <script type="module" src="app.js"></script>
 </head>
 <body>
 <header><div class="wrap bar">
   <strong><img src="jh.svg" width="30" height="30" alt="">Job Hunter</strong>
-  <span>Interactive demo</span>
-  <div class="bar shortcuts"><button id="tour">Start guided tour</button><button id="reset">Reset demo</button></div>
+  <div class="bar switch"><button id="dashboard" aria-pressed="true">Dashboard</button><button id="labTab" aria-pressed="false">QA Lab</button></div>
+  <div class="bar shortcuts"><button id="recruit">Recruiter tour · 60s</button><button id="tour">Guided tour</button><button id="theme">Dark mode</button></div>
 </div></header>
-<main class="wrap">
+<main class="wrap" id="home">
   <section class="bar intro">
     <div><h1>Vacancy overview</h1><p>Software QA &nbsp;·&nbsp; Amsterdam &nbsp;·&nbsp; Synthetic vacancies</p></div>
     <div class="bar controls"><label>Radius <select id="radius"><option value="25">25 km</option><option selected value="50">50 km</option><option value="75">75 km</option></select></label>
@@ -38,7 +39,7 @@
     </div>
     <p>Click a skill to cycle through work, project and no experience. Scores update instantly.</p>
     <div id="chips" class="bar"></div>
-    <small id="skillCount" role="status"></small>
+    <div class="bar"><small id="skillCount" role="status"></small><button class="link" id="reset">Reset demo</button></div>
   </section>
   <nav aria-label="Filter by status" id="filters"></nav>
   <section class="panel">
@@ -52,11 +53,42 @@
   <footer><p>Open a role to explore its score. Skills contribute 60 points, QA experience 25 and automation 15.</p>
     <a href="https://github.com/LiviuBelibou/job-hunter">View source ↗</a></footer>
 </main>
+<main id="lab" class="wrap" hidden>
+  <div class="intro bar"><div><h1>QA Lab</h1><p>Explore the decisions behind Job Hunter with fictional data.</p></div>
+    <a href="https://github.com/LiviuBelibou/job-hunter/blob/main/suite.js">View test code ↗</a></div>
+  <section id="pitch" hidden>
+    <div class="bar"><strong id="stage"></strong><button id="leave">Exit tour</button></div>
+    <div aria-live="polite"><h2 id="story"></h2><p id="narration"></p></div>
+    <div class="bar"><button id="previous">Back</button><button id="play">Play</button><button id="forward">Next →</button></div>
+  </section>
+  <div id="views" class="bar"><button data-view="tests">Regression tests</button><button data-view="comparison">Compare profiles</button><button data-view="pipeline">Architecture</button></div>
+  <section id="tests">
+    <div class="bar panel labActions"><div><h2>Live regression suite</h2><p id="mode"></p></div>
+      <button id="simulate">Simulate defect</button><button class="primary" id="execute">Run regression tests</button></div>
+    <div id="stats" role="status"></div>
+    <div class="testGrid">
+      <section class="panel"><div class="bar"><h2>Expected vs actual</h2><label><input id="failOnly" type="checkbox"> Failures only</label></div>
+        <div id="results"></div></section>
+      <aside class="panel"><h2>Run history</h2><p>Last 10 runs in this browser</p><div id="history"></div></aside>
+    </div>
+  </section>
+  <section id="comparison" class="panel" hidden>
+    <label>Sample vacancy <select id="vacancy"></select></label>
+    <p>Compare the same requirements within 50 km of Amsterdam. Saved decisions stay on the dashboard.</p>
+    <div id="pair"><div><label>Before <select id="before"></select></label><div id="left"></div></div>
+    <div><label>After <select id="after"></select></label><div id="right"></div></div></div>
+    <p id="difference" role="status"></p>
+  </section>
+  <section id="pipeline" class="panel" hidden><h2>From listing to application</h2>
+    <p>Select a step to trace the sample scan.</p><div id="flow"></div><article id="explain" aria-live="polite"></article>
+  </section>
+</main>
 <dialog aria-labelledby="jobTitle">
   <form method="dialog"><button aria-label="Close">✕</button></form>
   <h2 id="jobTitle"></h2><p id="employer"></p>
   <div class="outcome" aria-live="polite"><h3 id="outcome"></h3><p id="reason"></p></div>
   <section class="analysis">
+    <details id="inspector"><summary>Decision inspector</summary><div id="trace"></div></details>
     <h3>How the score adds up</h3>
     <div id="points"></div>
     <p id="targets"></p>

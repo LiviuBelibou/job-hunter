@@ -16,7 +16,19 @@ I built the full application with JavaScript, Node.js, Playwright and SQLite. **
 
 ## Try it in a minute
 
-Select **Start guided tour** and follow the green outline. Each of the 18 steps asks you to do one thing. Press Enter to activate the highlighted control or use **Back** to repeat a step.
+**[Recruiter tour · 60 seconds](https://liviubelibou.github.io/job-hunter/#recruiter)** walks through the engineering decisions. Select Play for five 12-second scenes or step through them at your own pace.
+
+**[Open QA Lab](https://liviubelibou.github.io/job-hunter/#qa-lab)** to run 16 checks against the demo code. Select **Simulate defect** to merge two vacancies with different IDs by mistake. The failing check expects two records and finds one. **Restore IDs & rerun** switches back to the original rule. The simulation only changes the lab’s test invocation.
+
+- Compare two profiles against the same vacancy or follow the six steps under **Architecture**.
+- Open any dashboard role and expand **Decision inspector** to see how individual rules and saved decisions affected the result.
+- Switch between light and dark modes. The browser stores your theme and the last ten lab runs when local storage is available.
+
+The [browser checks](suite.js) run inside the page. Timing measures the checks themselves and excludes network and rendering time. GitHub Actions also runs the Node.js test suite on each push.
+
+### Practice the full workflow
+
+Select **Guided tour** and follow the green outline. Each of the 18 steps asks you to do one thing. Press Enter to activate the highlighted control or use **Back** to repeat a step.
 
 | Chapter | What you’ll do |
 | --- | --- |
