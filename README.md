@@ -18,6 +18,8 @@ Two QA Engineer openings at Mint Atlas share a title and employer. One is open a
 
 The simulation runs only inside QA Lab. The quality dashboard shows expected and actual results, pass rate, execution time and the last ten runs in this browser. Use **Failures only** to isolate a regression.
 
+[![QA Lab detecting the deliberately simulated merge defect. Two vacancy IDs expected, one returned.](qa-lab.png)](https://liviubelibou.github.io/job-hunter/#qa-lab)
+
 ## Explore the demo
 
 | Feature | What to try |
