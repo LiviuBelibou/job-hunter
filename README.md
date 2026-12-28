@@ -1,12 +1,20 @@
-# Hunter · QA vacancy screening
+# Job Hunter
 
-[![Tests](https://github.com/LiviuBelibou/hunter/actions/workflows/test.yml/badge.svg)](https://github.com/LiviuBelibou/hunter/actions/workflows/test.yml)
+[![Tests](https://github.com/LiviuBelibou/job-hunter/actions/workflows/test.yml/badge.svg)](https://github.com/LiviuBelibou/job-hunter/actions/workflows/test.yml)
 
-Hunter helps me decide which vacancies to investigate. This standalone demo uses nine fictional listings to show how the screening rules handle duplicates, missing evidence and application history.
+Job Hunter is a job search and application tracker I built to find software QA roles in the Netherlands. It brings vacancies from employer career pages, recruitment sites and job boards into one dashboard so I can see what’s new, which roles fit my skills and where I’ve already applied.
 
-![Hunter dashboard with eight unique roles sorted by distance](preview.png)
+[**Try the interactive demo**](https://liviubelibou.github.io/job-hunter/) · [Explore the screening rules](screen.js) · [Read the tests](screen.test.js)
 
-## [Try the live demo](https://liviubelibou.github.io/hunter/)
+## How I use Job Hunter
+
+I used to open the same vacancy on several sites, only to discover I’d already reviewed it. Job Hunter flags duplicates, checks language requirements and commuting distance, and keeps my decisions between searches. I review the shortlist and decide where to apply.
+
+I built the full application with JavaScript, Node.js, Playwright and SQLite. **This repository contains a standalone demo** of the screening and tracking features. It uses nine fictional listings so you can explore the workflow without an account or access to my application history.
+
+![Job Hunter dashboard showing eight unique vacancies sorted by distance](preview.png)
+
+## Try it in a minute
 
 1. Open **QA Engineer** at **Mint Atlas**. Two jobs share that title and company. One is open and the other has expired. Different vacancy IDs keep both visible.
 2. Select **Mark applied** on the open role. Change the radius to **25 km** and select **Scan sample jobs**. The application stays recorded.
@@ -23,7 +31,7 @@ Hunter helps me decide which vacancies to investigate. This standalone demo uses
 | A role matches exactly 75% of skills | Skip it. The threshold is strictly above 75% |
 | A rescan changes the result | Preserve explicit Applied and Skipped decisions |
 
-The score is the percentage of recognized skill names present in a fixed sample profile. The demo uses a small vocabulary, explicit language phrases and simulated application routes. It does not connect to job boards, send applications or contain private Hunter data. Decisions stay in browser storage when available.
+The score is the percentage of recognized skill names present in a fixed sample profile. The demo uses a small vocabulary, explicit language phrases and simulated application routes. It does not connect to job boards, send applications or contain private Job Hunter data. Decisions stay in browser storage when available.
 
 ## Run locally
 
