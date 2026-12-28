@@ -30,9 +30,15 @@
     <button class="primary" id="run">Scan for new jobs</button></div>
   </section>
   <section class="panel profile" aria-label="Sample profile">
-    <div class="bar"><h2>Sample skills</h2><span id="skillCount"></span></div>
-    <p>Toggle a skill to rescore the jobs. Try adding Java to see what happens at 75%.</p>
+    <div class="bar settings">
+      <h2>Sample profile</h2>
+      <select id="preset" aria-label="Sample profile"><option value="mixed">Hybrid QA</option><option value="manual">Manual tester</option><option value="senior">Automation lead</option><option value="custom" disabled>Custom</option></select>
+      <label>QA experience <input id="years" type="range" min="0" max="10"> <output id="yearsLabel" for="years"></output></label>
+      <label>Automation <select id="automation"></select></label>
+    </div>
+    <p>Click a skill to cycle through work, project and no experience. Scores update instantly.</p>
     <div id="chips" class="bar"></div>
+    <small id="skillCount" role="status"></small>
   </section>
   <nav aria-label="Filter by status" id="filters"></nav>
   <section class="panel">
@@ -43,16 +49,23 @@
     </div>
     <div class="scroll"><table><thead><tr><th>Role / Company</th><th>Location</th><th>Fit</th><th>Status</th><th>Decision</th></tr></thead><tbody></tbody></table></div>
   </section>
-  <footer><p>Fit is the share of listed skills in your sample profile. Select a role to see gaps, sources and next steps.</p>
+  <footer><p>Open a role to explore its score. Skills contribute 60 points, QA experience 25 and automation 15.</p>
     <a href="https://github.com/LiviuBelibou/job-hunter">View source ↗</a></footer>
 </main>
 <dialog aria-labelledby="jobTitle">
   <form method="dialog"><button aria-label="Close">✕</button></form>
   <h2 id="jobTitle"></h2><p id="employer"></p>
-  <h3>Sample description</h3><p id="description"></p>
-  <h3>Skill breakdown</h3><p id="skills"></p><p id="gaps"></p>
-  <h3>Source check</h3><p id="sources"></p><p id="route"></p>
   <div class="outcome" aria-live="polite"><h3 id="outcome"></h3><p id="reason"></p></div>
+  <section class="analysis">
+    <h3>How the score adds up</h3>
+    <div id="points"></div>
+    <p id="targets"></p>
+    <div id="skills"></div>
+    <small>Work earns full credit, projects 75% and related tools 40%. Required skills count twice.</small>
+    <h3>Sample description</h3><p id="description"></p>
+    <h3>Source check</h3><p id="sources"></p><p id="route"></p>
+  </section>
+  <div id="scenario"><h3>What if you changed one thing?</h3><p id="projection"></p><small>Updates the sample profile across all roles.</small></div>
   <div class="bar"><button id="undo">Clear decision</button><button id="check" class="primary">Simulate form check</button><button id="add" class="primary"></button><button id="interview" class="primary">Mark interview</button><button id="reject">Mark rejected</button><button id="skip">Skip</button><button class="primary" id="apply">Mark applied</button></div>
   <small>Demo only. No application is sent.</small>
 </dialog>

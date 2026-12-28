@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { scan, assess, sample, arrivals, skills, visible } from './screen.js'
+import { candidate, presets, nextStep, scan, assess, sample, arrivals, skills, visible } from './screen.js'
 
 const job = sample[0]
 const status = changes => assess({ ...job, ...changes }).status
@@ -70,6 +70,46 @@ test('search combines words, filters and ranking without changing the source ord
   const rows = scan(sample)
   assert.deepEqual(visible(rows, 'Verify', 'violet JAVA', 'near').map(r => r.id), ['a6'])
   assert.equal(visible(rows, 'Applied', 'Java', 'fit').length, 0)
-  assert.deepEqual(visible(rows, 'All', 'QA Engineer', 'fit').map(r => r.fit), [100, 100, 80])
+  assert.deepEqual(visible(rows, 'All', 'QA Engineer', 'fit').map(r => r.fit), [94, 87, 83])
   assert.equal(rows[0].id, 'a1')
+})
+
+test('default scores reflect distinct requirements and round only once', () => {
+  const values = scan([...sample, ...arrivals]).map(r => r.fit)
+  assert.equal(new Set(values).size, 10)
+  assert.equal(Math.max(...values), 95)
+  assert.equal(Math.min(...values), 42)
+  assert.deepEqual(assess(sample[5]).points.map(p => p.value), [45, 20, 10])
+  assert.equal(assess(arrivals[1]).status, 'Verify')
+})
+test('experience caps at the target and a required minimum overrides fit', () => {
+  assert.equal(assess(sample[3]).status, 'Skipped')
+  assert.equal(assess(sample[3], 50, presets.senior).fit, 100)
+  assert.equal(assess(sample[3], 50, presets.senior).status, 'Worth It')
+  assert.ok(assess(job, 50, presets.manual).fit < assess(job).fit)
+})
+test('projects, transferable skills and mandatory tools receive distinct credit', () => {
+  const row = assess(arrivals[1])
+  assert.equal(row.evidence.find(e => e.skill === 'Playwright').credit, .75)
+  assert.equal(row.evidence.find(e => e.skill === 'Cypress').credit, .4)
+  const required = assess({ ...arrivals[1], mandatory: ['Cypress'] })
+  assert.equal(required.evidence.find(e => e.skill === 'Cypress').credit, 0)
+  assert.equal(required.status, 'Skipped')
+  assert.equal(assess(arrivals[2]).points[0].value, 36)
+})
+test('what-if matches the real rescan and leaves the original profile alone', () => {
+  const profile = candidate()
+  const idea = nextStep(sample[5], 50, profile)
+  assert.equal(idea.label, 'Add Java')
+  assert.equal(idea.after.fit, 90)
+  assert.deepEqual(idea.after, assess(sample[5], 50, idea.updated))
+  assert.equal(idea.after.status, 'Worth It')
+  assert.equal(profile.skills.includes('Java'), false)
+  assert.equal(nextStep(sample[6], 50, profile), null)
+  assert.equal(nextStep(sample[2], 50, profile).after.status, 'Skipped')
+})
+test('older saved skill lists and invalid settings are normalized', () => {
+  assert.deepEqual(candidate(skills), candidate())
+  assert.deepEqual(candidate({ years: -2, automation: 99 }), candidate())
+  assert.deepEqual(candidate(['Java','Java','bogus']).skills, ['Java'])
 })

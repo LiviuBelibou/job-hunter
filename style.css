@@ -123,3 +123,43 @@ dialog:has(#coach) > .bar { margin-top:12px }
 }
 .link.spotlight { margin: 4px 0 9px }
 button[inert] { opacity: .73 }
+.settings label { display:flex; align-items:center; gap:5px; font-size:14px }
+.settings select { padding:7px 10px }
+.settings h2 { margin-right:auto }
+.settings label { margin-left:auto }
+#years { width:104px; accent-color:#086c56 }
+#yearsLabel { min-width:59px; color:#103433; font-weight:650 }
+#chips [aria-pressed=mixed] { background:#edf2ff; color:#29458d; border-color:#b6c6ee }
+#chips [aria-pressed=mixed]::before { content:'◇ ' }
+.profile p { margin:12px 0 9px }
+#skillCount { margin:8px 0 0 }
+.fit { white-space:nowrap; min-width:105px }
+.gain,.loss { font-size:12px; color:#086045 }
+.loss { color:#983345 }
+.track { display:block; height:6px; background:#e2ece9; border-radius:6px; overflow:hidden }
+.track span { display:block; height:100%; background:#09806a; border-radius:6px }
+.fit .track { width:65px; height:4px; margin-top:4px }
+dialog { width:min(600px,94%); font-size:14px }
+.outcome[data-status=Skipped] { background:#f2f3f6; border-left:4px solid #617089 }
+.outcome[data-status=Verify] { background:#fff3d9; border-left:4px solid #d99025 }
+#points { margin:10px 0; font-variant-numeric:tabular-nums }
+#points div { display:grid; grid-template-columns:110px 1fr 72px; align-items:center; gap:8px; margin:5px 0 }
+#points b { text-align:right }
+#skills { display:flex; flex-wrap:wrap; gap:5px; margin:12px 0 7px }
+#scenario { border-top:1px solid #d7e2df; margin-top:14px }
+#scenario h3 { margin:12px 0 3px }
+#projection { color:#075e50; font-weight:650 }
+dialog:has(#coach) .analysis { display:none }
+@media(max-width:980px) {
+  .settings label { margin:0 }
+  .settings h2 { flex-basis:50% }
+  .settings { justify-content:space-between }
+}
+@media(max-width:720px) {
+  .settings label { width:100%; justify-content:space-between }
+  .settings h2 { flex-basis:auto }
+  #years { flex:1; min-width:40px }
+  .fit { min-width:55px }
+  .fit .track { display:none }
+  #points div { font-size:13px; grid-template-columns:96px 1fr 65px }
+}

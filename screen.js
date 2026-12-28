@@ -1,55 +1,132 @@
-// Fixed fixtures make the same decisions reproducible on any day.
+// Fixed fictional vacancies. A second source can point to the same requisition.
 export const skills = ['API', 'SQL', 'Playwright', 'TypeScript', 'Postman', 'Jira']
 export const vocabulary = [...skills, 'Java', 'Python', 'Cypress']
 export const stages = ['Applied', 'Interview', 'Rejected']
-
-function listings(rows) {
-  return rows.map(([id, title, company, city, km, description, route = 'verified', source = 'Employer', flexible = []]) =>
-    ({ id, title, company, city, km, description, route, source, flexible }))
+export const levels = ['Manual testing', 'Run tests', 'Write tests', 'Build frameworks']
+export const presets = {
+  mixed: { years: 4, automation: 2, skills, projects: ['Playwright', 'TypeScript'] },
+  manual: { years: 3, automation: 1, skills: ['SQL', 'API', 'Postman', 'Jira'], projects: ['API'] },
+  senior: { years: 7, automation: 3, skills: [...skills, 'Java', 'Python'], projects: ['Python'] }
 }
 
-export const sample = listings([
-  ['a1', 'QA Engineer', 'Mint Atlas', 'Amsterdam', 0, 'API, SQL, Playwright, Jira, TypeScript. Dutch is a plus.'],
-  ['a2', 'Test Analyst', 'Signal Orchard', 'Utrecht', 35, 'SQL, Jira, API, Postman and exploratory testing.', 'unknown', 'Job board'],
-  ['a3', 'Software Tester', 'Paper Kite Labs', 'Haarlem', 18, 'API, SQL, Jira, Postman. Fluent Dutch required.'],
-  ['a4', 'QA Lead', 'Juniper Relay', 'Amsterdam', 0, 'Playwright, API, Jira and TypeScript.', 'verified', 'Recruiter'],
-  ['a5', 'Automation Engineer', 'Dune Circuit', 'Delft', 55, 'Playwright, TypeScript and API testing.'],
-  ['a6', 'Integration Tester', 'Violet Beacon', 'Almere', 22, 'Test our integrations with API, SQL and Jira. Java is preferred. Related experience may qualify.', 'verified', 'Job board', ['Java']],
-  ['a7', 'QA Engineer', 'Mint Atlas', 'Amsterdam', 0, 'API and Postman.', 'expired'],
-  ['a8', 'QA Engineer', 'River Signal', 'Hilversum', 26, 'Postman, API, Jira, SQL and Python.', 'verified', 'Recruiter'],
-  ['a1', 'QA Engineer', 'Mint Atlas', 'Amsterdam', 0, 'API, SQL, Playwright, Jira, TypeScript. Dutch is a plus.', 'verified', 'Job board']
-])
+export function candidate(value = presets.mixed) {
+  const data = Array.isArray(value) ? { skills: value } : value
+  const list = vocabulary.filter(s => (Array.isArray(data?.skills) ? data.skills : skills).includes(s))
+  return {
+    years: Number.isInteger(data?.years) && data.years >= 0 && data.years <= 10 ? data.years : 4,
+    automation: Number.isInteger(data?.automation) && levels[data.automation] ? data.automation : 2,
+    skills: list,
+    projects: list.filter(s => (Array.isArray(data?.projects) ? data.projects : presets.mixed.projects).includes(s))
+  }
+}
 
-export const arrivals = listings([
-  ['b1', 'API Test Engineer', 'Canal Works', 'Amsterdam', 0, 'Build regression suites for payment services with API, SQL, Postman and Jira.'],
-  ['b2', 'Web QA Engineer', 'Cobalt Finch', 'Zaandam', 12, 'Test our checkout using Playwright, TypeScript, Jira and Cypress. Experience with similar tools may replace Cypress.', 'verified', 'Recruiter', ['Cypress']],
-  ['b3', 'Backend Tester', 'Hearth Lane', 'Leiden', 36, 'Validate order reconciliation with API, SQL, Postman and Java. Java is mandatory.', 'verified', 'Job board'],
-  ['b1', 'API Test Engineer', 'Canal Works', 'Amsterdam', 0, 'Build regression suites for payment services with API, SQL, Postman and Jira.', 'verified', 'Recruiter']
-])
+function job(id, title, company, city, km, years, automation, description, extra = {}) {
+  return { id, title, company, city, km, years, automation, description, source: 'Employer',
+    route: 'verified', flexible: [], mandatory: [], ...extra }
+}
 
-export function assess(job, radius = 50, profile = skills, formChecked = false) {
+const mint = job('a1', 'QA Engineer', 'Mint Atlas', 'Amsterdam', 0, 4, 2,
+  'Own checkout regression across web and API. Use SQL to trace defects, log them in Jira and extend our Playwright suite in TypeScript. Dutch is a plus.')
+const canal = job('b1', 'API Test Engineer', 'Canal Works', 'Amsterdam', 0, 5, 2,
+  'Build regression suites for payment services with API, SQL, Postman and Jira. Reconcile refunds after a failed transfer.')
+
+export const sample = [
+  mint,
+  job('a2', 'Test Analyst', 'Signal Orchard', 'Utrecht', 35, 6, 1,
+    'Investigate discrepancies in subscription renewals using SQL, Jira, API checks and Postman. Pair with support on exploratory testing.', { route: 'unknown', source: 'Job board' }),
+  job('a3', 'Software Tester', 'Paper Kite Labs', 'Haarlem', 18, 5, 1,
+    'Test a Dutch-language claims portal with API, SQL, Jira and Postman. Fluent Dutch required for customer interviews.'),
+  job('a4', 'QA Lead', 'Juniper Relay', 'Amsterdam', 0, 7, 3,
+    'Coach a team on release quality. Design a Playwright framework in TypeScript, review API tests and track release risks in Jira. At least seven years in QA required.',
+    { source: 'Recruiter', minimumYears: true }),
+  job('a5', 'Automation Engineer', 'Dune Circuit', 'Delft', 55, 8, 3,
+    'Build test infrastructure in Python and Java. Migrate Cypress tests to Playwright and TypeScript. Python is mandatory for the framework team.', { mandatory: ['Python'] }),
+  job('a6', 'Integration Tester', 'Violet Beacon', 'Almere', 22, 5, 3,
+    'Trace warehouse events through our API and SQL database. Record failures in Jira and help build a test harness. Java is preferred. Related experience may qualify.',
+    { source: 'Job board', flexible: ['Java'] }),
+  job('a7', 'QA Engineer', 'Mint Atlas', 'Amsterdam', 0, 6, 3,
+    'Check API compatibility across older clients with Postman. Build contract tests for the platform team.', { route: 'expired' }),
+  job('a8', 'QA Engineer', 'River Signal', 'Hilversum', 26, 5, 2,
+    'Use Postman to test API responses. Trace errors with SQL and Jira. Python is useful for data setup.', { source: 'Recruiter', flexible: ['Python'] }),
+  { ...mint, source: 'Job board' }
+]
+
+export const arrivals = [
+  canal,
+  job('b2', 'Web QA Engineer', 'Cobalt Finch', 'Zaandam', 12, 6, 3,
+    'Test our checkout using Playwright, TypeScript, Jira and Cypress. Experience with similar tools may replace Cypress.', { source: 'Recruiter', flexible: ['Cypress'] }),
+  job('b3', 'Backend Tester', 'Hearth Lane', 'Leiden', 36, 4, 2,
+    'Validate order reconciliation with API, SQL, Postman and Java. Java is mandatory.', { source: 'Job board', mandatory: ['Java'] }),
+  { ...canal, source: 'Recruiter' }
+]
+
+const transfer = { Cypress: 'Playwright', Playwright: 'Cypress' }
+
+export function assess(job, radius = 50, profile = presets.mixed, formChecked = false) {
+  const person = candidate(profile)
   const terms = new Set(job.description.toLowerCase().split(/[^a-z]+/))
-  const required = vocabulary.filter(s => terms.has(s.toLowerCase()))
-  const matched = required.filter(s => profile.includes(s))
-  const missing = required.filter(s => !profile.includes(s))
-  const fit = required.length ? Math.round(100 * matched.length / required.length) : null
+  const evidence = vocabulary.filter(s => terms.has(s.toLowerCase())).map(skill => {
+    const mandatory = job.mandatory?.includes(skill)
+    const related = transfer[skill]
+    const direct = person.skills.includes(skill)
+    const project = person.projects.includes(skill)
+    const transferable = !direct && !mandatory && person.skills.includes(related)
+    const credit = project ? 0.75 : direct ? 1 : transferable ? 0.4 : 0
+    const basis = project ? 'Project' : direct ? 'Work' : transferable ? 'Related · ' + related : 'Missing'
+    return { skill, mandatory, credit, basis, weight: mandatory ? 2 : 1, direct }
+  })
+  const weight = evidence.reduce((sum, e) => sum + e.weight, 0)
+  const total = evidence.reduce((sum, e) => sum + e.weight * e.credit, 0)
+  const matched = evidence.filter(e => e.direct).map(e => e.skill)
+  const missing = evidence.filter(e => !e.direct).map(e => e.skill)
+  const points = [
+    { label: 'Skills', value: weight ? 60 * total / weight : 0, max: 60 },
+    { label: 'QA experience', value: 25 * Math.min(person.years / job.years, 1), max: 25 },
+    { label: 'Automation', value: 15 * Math.min(person.automation / job.automation, 1), max: 15 }
+  ]
+  const fit = weight ? Math.round(points.reduce((sum, p) => sum + p.value, 0)) : null
   const route = formChecked && job.route === 'unknown' ? 'verified' : job.route
-  const result = (status, reason) => ({ ...job, fit, matched, missing, route, status, reason })
-  if (route === 'expired') return result('Skipped', 'The employer closed this vacancy.')
-  if (job.km > radius) return result('Skipped', 'Outside the ' + radius + ' km search radius.')
-  if (/fluent Dutch required|Dutch fluency is required/i.test(job.description))
-    return result('Skipped', 'Dutch fluency is mandatory.')
+  const blockers = []
+  if (route === 'expired') blockers.push('The employer closed this vacancy.')
+  if (job.km > radius) blockers.push('Outside the ' + radius + ' km search radius.')
+  if (/fluent Dutch required|Dutch fluency is required/i.test(job.description)) blockers.push('Dutch fluency is mandatory.')
+  if (job.minimumYears && person.years < job.years) blockers.push('Requires ' + job.years + ' years in QA. Profile has ' + person.years + '.')
+  for (const skill of job.mandatory || []) {
+    if (!person.skills.includes(skill)) blockers.push(skill + ' is mandatory.')
+  }
+  const result = (status, reason) => ({ ...job, fit, matched, missing, points, evidence, blockers, route, status, reason })
+  if (blockers.length) return result('Skipped', blockers[0])
   if (fit === null) return result('Skipped', 'No recognized skills to score.')
-  const mandatory = missing.find(s => job.description.includes(s + ' is mandatory'))
-  if (mandatory) return result('Skipped', mandatory + ' is mandatory.')
-  if (fit >= 70 && fit <= 75 && missing.every(s => job.flexible?.includes(s)))
+  if (fit >= 70 && fit <= 75 && missing.length && missing.every(s => job.flexible?.includes(s)))
     return result('Verify', 'Will related experience count for ' + missing.join(', ') + '?')
   if (fit <= 75) return result('Skipped', fit < 70 ? 'Below the 70% review threshold.' : 'No flexible gap to review.')
   if (route !== 'verified') return result('Verify', 'Application form still needs verification.')
-  return result('Worth It', 'Skill match above 75% and application form verified.')
+  return result('Worth It', missing.length ? missing.join(', ') + ' preferred. Other criteria clear the threshold.' : 'Strong skill match and a verified application form.')
 }
 
-export function scan(jobs, history = {}, radius = 50, profile = skills, forms = []) {
+// Project the best single change using the same scorer that runs the dashboard.
+export function nextStep(job, radius, profile, checked = false) {
+  const person = candidate(profile)
+  const current = assess(job, radius, profile, checked)
+  if (current.fit === null || current.route === 'expired') return null
+  const options = []
+  function tryChange(label, patch) {
+    const updated = candidate({ ...person, ...patch })
+    const after = assess(job, radius, updated, checked)
+    if (after.fit > current.fit) options.push({ label, updated, after })
+  }
+  for (const item of current.evidence) {
+    if (item.credit === 1) continue
+    tryChange((item.direct ? 'Use work experience in ' : 'Add ') + item.skill, {
+      skills: [...person.skills, item.skill], projects: person.projects.filter(s => s !== item.skill)
+    })
+  }
+  if (person.years < job.years) tryChange('Set QA experience to ' + job.years + ' years', { years: job.years })
+  if (person.automation < job.automation) tryChange('Set automation to “' + levels[job.automation] + '”', { automation: job.automation })
+  return options.sort((a, b) => a.after.blockers.length - b.after.blockers.length || b.after.fit - a.after.fit)[0] || null
+}
+
+export function scan(jobs, history = {}, radius = 50, profile = presets.mixed, forms = []) {
   const seen = new Map()
   for (const job of jobs) {
     const copy = seen.get(job.id)

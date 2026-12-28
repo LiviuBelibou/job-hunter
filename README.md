@@ -20,10 +20,10 @@ Select **Start quick tour** for five guided steps from Verify to Applied. You ca
 
 To explore on your own, try these examples.
 
-1. Open **Integration Tester** at **Violet Beacon**. Its 75% fit leaves a question about Java. Add Java to the sample profile and watch the decision change.
+1. Open **Integration Tester** at **Violet Beacon**. Its 75% fit leaves a question about Java. Select **Try change** to add Java. Fit rises to 90% and the role moves to Worth It.
 2. Select **Mark applied**, reopen the role and mark an interview. Rescan or reload to see the saved decision.
 3. Select **Scan for new jobs**. Four new listings become three new roles. Open **API Test Engineer** to see how two sources share one vacancy ID.
-4. Open **Test Analyst** and simulate a form check. Compare the result with **Software Tester**, which requires Dutch even with a perfect skill match.
+4. Open **Test Analyst** and simulate a form check. Compare the result with **Software Tester**, which scores 95% on the initial profile but requires fluent Dutch.
 5. Search by skill, change the radius, or sort by fit. **Reset demo** restores the starting profile and clears demo decisions.
 
 ## What the tests check
@@ -37,7 +37,19 @@ To explore on your own, try these examples.
 | A form is unconfirmed | Simulate verification before a qualifying role can enter Worth It |
 | A rescan changes the result | Preserve application stages and manual skips |
 
-The score is the percentage of recognized skill names present in the editable sample profile. The demo uses a small vocabulary, explicit language phrases and simulated application routes. It does not connect to job boards, send applications or contain private Job Hunter data. Demo settings and decisions stay in browser storage when available.
+## Explore a decision
+
+Switch between **Hybrid QA**, **Manual tester** and **Automation lead**. Adjust years in QA, automation proficiency or individual skills. The numbers next to each score show the change in points from Hybrid QA.
+
+| Component | Points | How it works |
+| --- | ---: | --- |
+| Skills | 60 | Work earns full credit, projects earn 75% and related tools earn 40%. A required skill has double weight and cannot be replaced by a related tool. |
+| QA experience | 25 | Years of experience divided by the role target, capped at full credit. An explicit minimum also gates eligibility. |
+| Automation | 15 | The profile’s automation level compared with the role target, capped at full credit. |
+
+The demo rounds the total once. Open a role to see the evidence and preview a single change. The preview uses the same scoring function as a rescan. A higher score can still leave a role in Skipped if a requirement remains unmet.
+
+The demo uses a small vocabulary, explicit language phrases and simulated application routes. It does not connect to job boards, send applications or contain private Job Hunter data. Demo settings and decisions stay in browser storage when available.
 
 ## Run locally
 

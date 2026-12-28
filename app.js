@@ -1,15 +1,15 @@
-import { sample, arrivals, scan, skills, vocabulary, stages, visible } from './screen.js'
+import { candidate, presets, levels, nextStep, assess, sample, arrivals, scan, skills, vocabulary, stages, visible } from './screen.js'
 
 const $ = selector => document.querySelector(selector)
 const dialog = $('dialog')
 const key = 'hunter-demo-v1'
 const preferences = 'hunter-demo-settings-v2'
-let history = {}, filter = 'All', selected, profile = [...skills], forms = [], runs = 1
+let history = {}, filter = 'All', selected, profile = candidate(), forms = [], runs = 1
 try {
   const saved = JSON.parse(localStorage.getItem(key))
   if (saved && typeof saved === 'object' && !Array.isArray(saved)) history = saved
   const prefs = JSON.parse(localStorage.getItem(preferences))
-  if (Array.isArray(prefs?.profile)) profile = vocabulary.filter(s => prefs.profile.includes(s))
+  if (prefs?.profile) profile = candidate(prefs.profile)
   if (Array.isArray(prefs?.forms)) forms = prefs.forms
   if ([25, 50, 75].includes(prefs?.radius)) $('#radius').value = prefs.radius
   if (Number.isSafeInteger(prefs?.runs) && prefs.runs > 0) runs = prefs.runs
@@ -35,30 +35,62 @@ function show(row) {
   $('#jobTitle').textContent = row.title
   $('#employer').textContent = [row.company, row.city, row.km + ' km'].join(' · ')
   $('#description').textContent = row.description
-  $('#skills').textContent = 'Matched · ' + (row.matched.join(', ') || 'None')
-  $('#gaps').textContent = 'Missing · ' + (row.missing.join(', ') || 'None')
+  $('#points').replaceChildren(...row.points.map(point => {
+    const line = node('div', '')
+    line.append(node('span', point.label), meter(point.value, point.max),
+      node('b', Number(point.value.toFixed(1)) + ' / ' + point.max))
+    return line
+  }))
+  $('#targets').textContent = 'Role targets · ' + row.years + ' years in QA · ' + levels[row.automation]
+  $('#skills').replaceChildren(...row.evidence.map(e =>
+    node('span', e.skill + (e.mandatory ? ' (required)' : '') + ' · ' + e.basis, 'badge ' +
+      (e.direct ? e.credit === 1 ? 'Worth' : 'Applied' : e.credit ? 'Verify' : 'Rejected'))))
   $('#sources').textContent = row.sources.join(' + ') + ' · Vacancy ' + row.id.toUpperCase() +
     (row.sources.length > 1 ? ' · Merged into one role' : '')
   $('#route').textContent = { verified: 'Sample form verified', unknown: 'Form not checked', expired: 'Vacancy closed' }[row.route]
   $('#outcome').textContent = row.status + ' · ' + (row.fit === null ? 'No score' : row.fit + '% fit')
-  $('#reason').textContent = row.reason
+  $('.outcome').dataset.status = row.status
+  $('#reason').textContent = history[row.id] || !row.blockers.length ? row.reason : row.blockers.join(' ')
   $('#apply').hidden = row.status !== 'Worth It'
   $('#skip').hidden = !['Worth It', 'Verify'].includes(row.status)
   $('#undo').hidden = !history[row.id]
   $('#interview').hidden = row.status !== 'Applied'
   $('#reject').hidden = !['Applied', 'Interview'].includes(row.status)
   $('#check').hidden = row.status !== 'Verify' || row.route !== 'unknown' || row.fit <= 75
-  $('#add').hidden = row.status !== 'Verify' || row.fit > 75 || !row.missing.length
-  $('#add').textContent = 'Add ' + row.missing.join(' and ') + ' to sample profile'
-  $('#add').onclick = () => { profile.push(...row.missing); update() }
+  const idea = !history[row.id] && nextStep(row, Number($('#radius').value), profile)
+  $('#scenario').hidden = $('#add').hidden = !idea
+  if (idea) {
+    $('#projection').textContent = idea.label + ' → ' + idea.after.fit + '% fit · ' + idea.after.status
+    $('#add').textContent = 'Try change · +' + (idea.after.fit - row.fit) + ' pts'
+    $('#add').className = row.status === 'Verify' && row.fit <= 75 ? 'primary' : ''
+    $('#add').onclick = () => { profile = idea.updated; update() }
+  }
   if (!dialog.open) dialog.showModal()
 }
+
+function meter(value, max) {
+  const track = node('span', '', 'track')
+  track.setAttribute('aria-hidden', 'true')
+  const fill = node('span', '')
+  fill.style.width = 100 * value / max + '%'
+  track.append(fill)
+  return track
+}
+
+levels.forEach((level, i) => $('#automation').add(new Option(level, i)))
+$('#preset').onchange = e => { profile = candidate(presets[e.target.value]); update() }
+$('#years').oninput = e => { profile = { ...profile, years: Number(e.target.value) }; update() }
+$('#automation').onchange = e => { profile = { ...profile, automation: Number(e.target.value) }; update() }
 
 const buttons = new Map()
 for (const skill of vocabulary) {
   const chip = node('button', skill)
   chip.onclick = () => {
-    profile = profile.includes(skill) ? profile.filter(s => s !== skill) : [...profile, skill]
+    const copy = candidate(profile)
+    if (!copy.skills.includes(skill)) copy.skills.push(skill)
+    else if (!copy.projects.includes(skill)) copy.projects.push(skill)
+    else copy.skills = copy.skills.filter(s => s !== skill)
+    profile = candidate(copy)
     update()
   }
   buttons.set(skill, chip)
@@ -68,8 +100,21 @@ for (const skill of vocabulary) {
 function render() {
   const jobs = runs > 1 ? [...sample, ...arrivals] : sample
   const rows = scan(jobs, history, Number($('#radius').value), profile, forms)
-  for (const [skill, chip] of buttons) chip.setAttribute('aria-pressed', profile.includes(skill))
-  $('#skillCount').textContent = profile.length + ' of ' + vocabulary.length + ' selected'
+  $('#preset').value = Object.keys(presets).find(k =>
+    JSON.stringify(candidate(presets[k])) === JSON.stringify(profile)) || 'custom'
+  $('#years').value = profile.years
+  $('#yearsLabel').textContent = profile.years + (profile.years === 1 ? ' year' : ' years')
+  $('#automation').value = profile.automation
+  for (const [skill, chip] of buttons) {
+    const project = profile.projects.includes(skill)
+    const has = profile.skills.includes(skill)
+    chip.setAttribute('aria-pressed', project ? 'mixed' : String(has))
+    chip.title = skill + ' · ' + (project ? 'Project' : has ? 'Work' : 'No experience')
+    chip.setAttribute('aria-label', chip.title)
+  }
+  $('#skillCount').textContent = '✓ Work ' + (profile.skills.length - profile.projects.length) +
+    '　◇ Project ' + profile.projects.length + '　+ None ' + (vocabulary.length - profile.skills.length) +
+    ($('#preset').value === 'mixed' ? '' : '　·　Score changes vs Hybrid QA')
   $('#filters').replaceChildren()
   for (const status of ['All', 'Worth It', 'Verify', ...stages, 'Skipped']) {
     const button = node('button', status)
@@ -96,8 +141,14 @@ function render() {
     role.append(node('small', row.company + (row.sources.length > 1 ? ' · ' + row.sources.length + ' sources' : '')))
     const status = node('td', '')
     status.append(node('span', row.status, 'badge ' + row.status.split(' ')[0]))
+    const score = node('td', row.fit === null ? '—' : row.fit + '%', 'fit')
+    if (row.fit !== null) {
+      const delta = row.fit - assess(row).fit
+      if (delta) score.append(node('span', (delta > 0 ? ' +' : ' ') + delta, delta > 0 ? 'gain' : 'loss'))
+      score.append(meter(row.fit, 100))
+    }
     tr.append(role, node('td', row.city + ' · ' + row.km + ' km'),
-      node('td', row.fit === null ? '—' : row.fit + '%', 'fit'), status, node('td', row.reason))
+      score, status, node('td', row.reason))
     $('tbody').append(tr)
   }
   if (!shown.length) {
@@ -137,7 +188,7 @@ $('#run').onclick = () => {
 $('#reset').onclick = () => {
   history = {}
   filter = 'All'
-  profile = [...skills]
+  profile = candidate()
   forms = []
   runs = 1
   $('#search').value = ''
@@ -153,7 +204,7 @@ const steps = [
   ['[data-status="Verify"]', 'Which roles need a closer look?', 'Select Verify to see roles with one open question. This practice run leaves your saved demo untouched.'],
   ['[data-job="a6"]', 'Inspect a 75% match', 'Open Integration Tester at Violet Beacon. Find the skill that separates it from Worth It.'],
   ['#add', 'Test a different profile', 'Java is preferred here. Add it to the sample profile and watch the score change.'],
-  ['#apply', 'Track a practice application', 'The match is now 100% and the sample form is verified. Select Mark applied. No application is sent.'],
+  ['#apply', 'Track a practice application', 'The match is now 90% and the sample form is verified. Select Mark applied. No application is sent.'],
   [null, 'One application tracked', 'Integration Tester is now in Applied. A rescan preserves this decision. Finish to return to your original demo.']
 ]
 let tourState = null
@@ -206,7 +257,7 @@ function restoreStep(index) {
   clearStep()
   if (dialog.open) dialog.close()
   history = {}
-  profile = index >= 3 ? [...skills, 'Java'] : [...skills]
+  profile = candidate(index >= 3 ? [...skills, 'Java'] : skills)
   forms = []
   runs = 1
   filter = index === 0 ? 'All' : 'Verify'
