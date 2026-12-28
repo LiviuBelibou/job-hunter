@@ -163,3 +163,23 @@ dialog:has(#coach) .analysis { display:none }
   .fit .track { display:none }
   #points div { font-size:13px; grid-template-columns:96px 1fr 65px }
 }
+#chapter { display:block; font-size:12px; color:#aff2da; margin-bottom:4px; letter-spacing:.04em; text-transform:uppercase }
+#coach #next { background:#aff2da; color:#103433; margin:14px 0 3px; padding:8px 14px }
+#next.spotlight { outline-color:#aff2da; box-shadow:none }
+main > #coach:first-child { margin-top:20px }
+#lessonRow td { padding:10px 0 }
+#lessonRow #coach { margin-bottom:0 }
+dialog[data-lesson]:not([data-lesson=change]) #scenario,
+dialog[data-lesson] .bar:not(#coach .bar) button[inert],
+dialog[data-lesson=score] .analysis > :not(#points) { display:none }
+dialog[data-lesson=score]:has(#coach) .analysis { display:block }
+dialog[data-lesson] > .bar { margin:8px 0 }
+dialog[data-lesson] #coach { margin-bottom:12px }
+@media(max-width:720px) {
+  #lessonRow { padding:0 }
+  #coach h2 { font-size:17px }
+  #coach progress { width:32px }
+  #coach .bar { gap:4px }
+  #coach button { padding:6px; font-size:12px }
+  #coach #step { font-size:12px }
+}

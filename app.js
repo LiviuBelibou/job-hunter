@@ -200,13 +200,32 @@ render()
 
 // A tour uses the regular controls with a disposable copy of the demo state.
 const coach = $('#coach')
+const discover = '1 · Discover jobs'
+const review = '2 · Check eligibility'
+const improve = '3 · Explore fit'
+const track = '4 · Track an application'
 const steps = [
-  ['[data-status="Verify"]', 'Which roles need a closer look?', 'Select Verify to see roles with one open question. This practice run leaves your saved demo untouched.'],
-  ['[data-job="a6"]', 'Inspect a 75% match', 'Open Integration Tester at Violet Beacon. Find the skill that separates it from Worth It.'],
-  ['#add', 'Test a different profile', 'Java is preferred here. Add it to the sample profile and watch the score change.'],
-  ['#apply', 'Track a practice application', 'The match is now 90% and the sample form is verified. Select Mark applied. No application is sent.'],
-  [null, 'One application tracked', 'Integration Tester is now in Applied. A rescan preserves this decision. Finish to return to your original demo.']
+  [discover, null, 'Find a job and track it', 'Follow the green outline to practice with a fictional QA profile. Nothing is sent. Your own demo returns when you finish or exit.', 'Start practice →'],
+  [discover, '#run', 'Start with eight roles', 'The sample tester has four years in QA and searches within 50 km of Amsterdam. Select Scan for new jobs.'],
+  [discover, '[data-status="Skipped"]', 'Four listings added three jobs', 'Hunter merged two listings for the same vacancy. You now have 11 roles. Select Skipped to see what ruled some out.'],
+  [review, '[data-job="a3"]', 'Why skip a 95% match?', 'Fit measures skills and experience. Open Software Tester at Paper Kite Labs to check its requirements.'],
+  [review, null, 'A requirement overrides the score', 'The employer requires fluent Dutch. The sample tester cannot meet that requirement, so even a perfect score would leave this role in Skipped.', 'Explore Verify →'],
+  [review, '[data-status="Verify"]', 'Find an open question', 'Verify holds roles with a question Hunter can resolve. Select Verify to compare two examples.'],
+  [review, '[data-job="a2"]', 'Check the application route', 'Open Test Analyst at Signal Orchard. Its 92% score clears the threshold, but the form still needs checking.'],
+  [review, '#check', 'Is there a working form?', 'Select Simulate form check. This checks a fictional application route without contacting an employer.'],
+  [review, null, 'Test Analyst is now Worth It', 'The score stayed at 92%. Confirming the form cleared the last question. Now try a role with a skill gap.', 'Return to Verify →'],
+  [improve, '[data-job="a6"]', 'Look at the 75% boundary', 'Open Integration Tester at Violet Beacon. A score of 70–75% can enter Verify when the missing skill is negotiable.'],
+  [improve, null, 'Where did 75 points come from?', 'Three of four skills earn 45 points. Four years in QA add 20 and automation adds 10. Java is preferred, so you can test its impact.', 'Try a profile change →'],
+  [improve, '#add', 'Change one skill', 'Select Try change to add Java work experience to the practice profile. All roles will be scored again.'],
+  [improve, '#apply', 'Java added 15 points', '90% clears the 75% threshold and the form is verified. Select Mark applied to record a practice application. Nothing is sent.'],
+  [track, '[data-job="a6"]', 'Find your application', 'The Applied list now contains Integration Tester. Open it again to record an interview.'],
+  [track, '#interview', 'Record an interview', 'Select Mark interview to move the application to its next stage.'],
+  [track, '#run', 'Will a rescan keep your progress?', 'Select Rescan sample jobs. Hunter checks the listings again and keeps the stages you recorded.'],
+  [track, '[data-status="Interview"]', 'Check the saved stage', 'The rescan found no new jobs. Select Interview to find your application.'],
+  [track, null, 'Your interview is still here', 'You screened a role, verified a form and tracked an application. Finish to restore your demo. Try switching the sample profile to Automation lead next.']
 ]
+const snapshots = []
+$('#progress').max = steps.length
 let tourState = null
 let currentStep = 0
 
@@ -222,22 +241,41 @@ function clearStep() {
   $('#exit').removeAttribute('aria-describedby')
   coach.hidden = true
   document.body.append(coach)
+  $('#lessonRow')?.remove()
+  delete dialog.dataset.lesson
 }
 
 function startStep(index) {
   clearStep()
   currentStep = index
-  const [selector, title, hint] = steps[index]
+  const [chapter, selector, title, hint, action] = steps[index]
   const last = index === steps.length - 1
-  const target = last ? $('#exit') : $(selector)
+  const target = last ? $('#exit') : $(selector || '#next')
+  snapshots[index] = { history: { ...history }, profile: candidate(profile), forms: [...forms],
+    runs, filter, job: dialog.open ? selected : null }
+  $('#chapter').textContent = chapter
+  $('#next').hidden = !action
+  $('#next').textContent = action || ''
   $('#lesson').textContent = title
   $('#hint').textContent = hint
   $('#step').textContent = (index + 1) + ' / ' + steps.length
   $('#progress').value = index + 1
   $('#back').hidden = !index
   $('#exit').textContent = last ? 'Finish tour' : 'Exit tour'
-  const anchor = dialog.open ? dialog.querySelector('.bar') : index === 0 ? $('#filters') : $('.scroll')
-  anchor.before(coach)
+  if (dialog.open) {
+    dialog.dataset.lesson = action && selected === 'a6' ? 'score' : selector === '#add' ? 'change' : 'decision'
+    dialog.querySelector('.bar').before(coach)
+  } else if (target.closest('tr')) {
+    const row = node('tr', '')
+    row.id = 'lessonRow'
+    const cell = row.insertCell()
+    cell.colSpan = 5
+    cell.append(coach)
+    target.closest('tr').before(row)
+  } else {
+    const anchor = last ? $('.scroll') : !index || target.id === 'run' ? $('.intro') : $('#filters')
+    anchor.before(coach)
+  }
   coach.hidden = false
   for (const el of document.querySelectorAll('button, input, select, a')) {
     if (el !== target && !coach.contains(el) && !el.closest('dialog form')) {
@@ -248,25 +286,36 @@ function startStep(index) {
   if (!last) target.classList.add('spotlight')
   target.setAttribute('aria-describedby', 'lesson hint')
   target.focus({ preventScroll: true })
-  coach.scrollIntoView({ block: 'center' })
-  const bottom = (last ? $('[data-job="a6"]') : target).getBoundingClientRect().bottom
-  if (bottom > innerHeight - 20) window.scrollBy(0, bottom - innerHeight + 20)
+  const container = dialog.open ? dialog : document.scrollingElement
+  const top = dialog.open ? dialog.getBoundingClientRect().top : 0
+  const end = Math.max(coach.getBoundingClientRect().bottom, target.getBoundingClientRect().bottom)
+  const start = coach.getBoundingClientRect().top
+  container.scrollTop += (start + end - container.clientHeight) / 2 - top
+  target.scrollIntoView({ block: 'nearest', inline: 'nearest' })
 }
 
 function restoreStep(index) {
   clearStep()
   if (dialog.open) dialog.close()
-  history = {}
-  profile = candidate(index >= 3 ? [...skills, 'Java'] : skills)
-  forms = []
-  runs = 1
-  filter = index === 0 ? 'All' : 'Verify'
+  const saved = snapshots[index]
+  history = { ...saved?.history }
+  profile = candidate(saved?.profile)
+  forms = [...(saved?.forms || [])]
+  runs = saved?.runs || 1
+  filter = saved?.filter || 'All'
   $('#radius').value = '50'
   $('#sort').value = 'near'
   $('#search').value = ''
   render()
-  if (index >= 2) show(scan(sample, history, 50, profile).find(r => r.id === 'a6'))
+  if (saved?.job) {
+    const jobs = runs > 1 ? [...sample, ...arrivals] : sample
+    show(scan(jobs, history, 50, profile, forms).find(r => r.id === saved.job))
+  }
   startStep(index)
+}
+
+$('#next').onclick = () => {
+  if (dialog.open && dialog.dataset.lesson !== 'score') dialog.close()
 }
 
 function exitTour() {
@@ -289,6 +338,7 @@ function exitTour() {
 }
 
 $('#tour').onclick = () => {
+  snapshots.length = 0
   tourState = { history, profile, forms, filter, runs, radius: $('#radius').value,
     query: $('#search').value, sort: $('#sort').value, scroll: scrollY }
   restoreStep(0)

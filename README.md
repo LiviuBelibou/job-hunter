@@ -16,7 +16,16 @@ I built the full application with JavaScript, Node.js, Playwright and SQLite. **
 
 ## Try it in a minute
 
-Select **Start quick tour** for five guided steps from Verify to Applied. You can go back, exit, or press Escape. Finishing the tour restores your previous search, skills and decisions.
+Select **Start guided tour** and follow the green outline. Each of the 18 steps asks you to do one thing. Press Enter to activate the highlighted control or use **Back** to repeat a step.
+
+| Chapter | What you’ll do |
+| --- | --- |
+| Discover jobs | Scan four listings and see why only three new jobs appear. |
+| Check eligibility | Find out why a 95% match was skipped and verify a sample form. |
+| Explore fit | Inspect a 75% score and try adding Java to the sample profile. |
+| Track an application | Record an application and interview, then rescan to check the saved stage. |
+
+Choose **Exit tour** or press Escape at any time. Finishing or exiting restores your previous profile, filters and decisions. No application is sent.
 
 To explore on your own, try these examples.
 
