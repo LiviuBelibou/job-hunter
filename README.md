@@ -2,31 +2,34 @@
 
 [![Tests](https://github.com/LiviuBelibou/job-hunter/actions/workflows/test.yml/badge.svg)](https://github.com/LiviuBelibou/job-hunter/actions/workflows/test.yml)
 
-Job Hunter is a job search and application tracker I built to find software QA roles in the Netherlands. It brings vacancies from employer career pages, recruitment sites and job boards into one dashboard so I can see what’s new, which roles fit my skills and where I’ve already applied.
+[**60-second recruiter tour**](https://liviubelibou.github.io/job-hunter/#recruiter) · [Open QA Lab](https://liviubelibou.github.io/job-hunter/#qa-lab) · [Try the dashboard](https://liviubelibou.github.io/job-hunter/)
 
-[**Try the interactive demo**](https://liviubelibou.github.io/job-hunter/) · [Explore the screening rules](screen.js) · [Read the tests](screen.test.js)
+I built Job Hunter to find software QA roles in the Netherlands and track my applications across job boards, recruiters and employer sites. The public demo lets you explore the screening rules and test what happens when one breaks. It uses fictional vacancies and requires no account.
 
-## How I use Job Hunter
+**Start with the recruiter tour.** Select **Play** for five 12-second scenes, or use **Next** to step through the engineering decisions at your own pace.
 
-I used to open the same vacancy on several sites, only to discover I’d already reviewed it. Job Hunter flags duplicates, checks language requirements and commuting distance, and keeps my decisions between searches. I review the shortlist and decide where to apply.
+## Reproduce a duplicate-matching bug
 
-I built the full application with JavaScript, Node.js, Playwright and SQLite. **This repository contains a standalone demo** of the screening and tracking features. It starts with nine fictional listings so you can explore the workflow without an account or access to my application history.
+Two QA Engineer openings at Mint Atlas share a title and employer. One is open and one has closed. How do you merge repeated listings without losing a distinct vacancy?
+
+1. Open [QA Lab](https://liviubelibou.github.io/job-hunter/#qa-lab) and run the 16 browser checks. Both vacancy IDs are preserved.
+2. Select **Simulate defect**. Matching by employer and title collapses the two openings into one. The failing check shows **Expected 2 · Actual 1**.
+3. Select **Restore IDs & rerun**. The two openings are separate again, and all 16 checks should pass.
+
+The simulation runs only inside QA Lab. The quality dashboard shows expected and actual results, pass rate, execution time and the last ten runs in this browser. Use **Failures only** to isolate a regression.
+
+## Explore the demo
+
+| Feature | What to try |
+| --- | --- |
+| Decision inspector | Open Software Tester at Paper Kite Labs. See why mandatory Dutch overrides a 95% fit. |
+| Compare profiles | Compare Hybrid QA and Automation lead for the same QA Lead vacancy. Check how a seven-year minimum changes the decision. |
+| Interactive architecture | Select each stage from Discover to Track to follow a listing through extraction, screening and verification. |
+| Dark mode | Switch themes from the header. Your choice is saved locally when browser storage is available. |
 
 ![Job Hunter dashboard showing eight unique vacancies sorted by distance](preview.png)
 
-## Try it in a minute
-
-**[Recruiter tour · 60 seconds](https://liviubelibou.github.io/job-hunter/#recruiter)** walks through the engineering decisions. Select Play for five 12-second scenes or step through them at your own pace.
-
-**[Open QA Lab](https://liviubelibou.github.io/job-hunter/#qa-lab)** to run 16 checks against the demo code. Select **Simulate defect** to merge two vacancies with different IDs by mistake. The failing check expects two records and finds one. **Restore IDs & rerun** switches back to the original rule. The simulation only changes the lab’s test invocation.
-
-- Compare two profiles against the same vacancy or follow the six steps under **Architecture**.
-- Open any dashboard role and expand **Decision inspector** to see how individual rules and saved decisions affected the result.
-- Switch between light and dark modes. The browser stores your theme and the last ten lab runs when local storage is available.
-
-The [browser checks](suite.js) run inside the page. Timing measures the checks themselves and excludes network and rendering time. GitHub Actions also runs the Node.js test suite on each push.
-
-### Practice the full workflow
+## Practice the full workflow
 
 Select **Guided tour** and follow the green outline. Each of the 18 steps asks you to do one thing. Press Enter to activate the highlighted control or use **Back** to repeat a step.
 
@@ -72,6 +75,12 @@ The demo rounds the total once. Open a role to see the evidence and preview a si
 
 The demo uses a small vocabulary, explicit language phrases and simulated application routes. It does not connect to job boards, send applications or contain private Job Hunter data. Demo settings and decisions stay in browser storage when available.
 
+## Implementation and tests
+
+I built the full application with JavaScript, Node.js, Playwright and SQLite. This repository contains the standalone browser demo. The [screening engine](screen.js) powers both the dashboard and the [16 live checks](suite.js). The timer measures the checks themselves, excluding network and rendering time.
+
+GitHub Actions runs the [screening tests](screen.test.js) and [QA Lab tests](suite.test.js) on pushes and pull requests. These include checks that the simulated defect causes exactly one failure and that restoring the rule clears it.
+
 ## Run locally
 
 Use Node.js 22 or newer. No packages to install.
@@ -81,4 +90,4 @@ npm test
 npm start
 ```
 
-Open [localhost:4173](http://127.0.0.1:4173). The screening rules and fixtures are in [screen.js](screen.js). GitHub Actions runs [the regression tests](screen.test.js) on pushes and pull requests.
+Open [localhost:4173](http://127.0.0.1:4173).
